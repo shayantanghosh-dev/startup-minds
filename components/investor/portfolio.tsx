@@ -79,7 +79,8 @@ function PipelineCard({
   const supabase = createClient();
   const stageCfg = STAGE_CONFIG[record.stage] ?? STAGE_CONFIG.interested;
 
-  async function updateStage(newStage: string) {
+  async function updateStage(newStage: string | null) {
+    if (newStage === null || !Object.prototype.hasOwnProperty.call(STAGE_CONFIG, newStage) || newStage === record.stage) return;
     setUpdating(true);
     const { error } = await supabase
       .from("crm_records")
