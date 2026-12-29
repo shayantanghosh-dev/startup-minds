@@ -66,7 +66,7 @@ export function LoginForm() {
   }
 
   async function signInWithLinkedIn() {
-    await supabase.auth.signInWithOAuth({
+    const { error } = await supabase.auth.signInWithOAuth({
       provider: "linkedin_oidc",
       options: { redirectTo: `${window.location.origin}/api/auth/callback` },
     });
