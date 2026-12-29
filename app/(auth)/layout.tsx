@@ -5,10 +5,10 @@ import { Zap, CheckCircle2 } from "lucide-react";
 
 const TRUST_POINTS = [
   "AI-powered pitch analysis using Google Gemini",
-  "Verified, KYC-approved investor network",
+  "Investor verification workflow",
   "Startup Health Score™ across 8 dimensions",
   "Private deal rooms with milestone tracking",
-  "Expert reviewer feedback on every pitch",
+  "Structured pitch review workflows",
 ];
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
@@ -40,7 +40,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
               <span className="text-white/70">Find the right investors.</span>
             </h1>
             <p className="text-primary-foreground/75 text-base leading-relaxed max-w-sm">
-              India&apos;s AI-first platform connecting verified founders and investors for faster, smarter fundraising.
+              A portfolio application demonstrating founder, investor and reviewer workflows.
             </p>
           </div>
 
@@ -54,20 +54,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             ))}
           </div>
 
-          {/* Stats */}
-          <div className="grid grid-cols-2 gap-3">
-            {[
-              { value: "2,400+", label: "Startups" },
-              { value: "850+", label: "Investors" },
-              { value: "₹1,200Cr+", label: "Deals Closed" },
-              { value: "94%", label: "Satisfaction" },
-            ].map((stat) => (
-              <div key={stat.label} className="rounded-xl bg-white/10 p-4 backdrop-blur-sm">
-                <div className="text-2xl font-black">{stat.value}</div>
-                <div className="text-primary-foreground/60 text-xs mt-0.5">{stat.label}</div>
-              </div>
-            ))}
-          </div>
+          <p className="rounded-xl bg-white/10 p-4 text-sm text-primary-foreground/85">Portfolio demonstration. Use sample information only; do not upload actual KYC or confidential pitch documents.</p>
         </div>
       </div>
 

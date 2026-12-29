@@ -1,8 +1,7 @@
 import Link from "next/link";
 import {
-  ArrowRight, Zap, Shield, BarChart3, Users, Star, TrendingUp, Brain,
-  CheckCircle2, ChevronDown, Target, MessageSquare, FileText, Briefcase,
-  Award, Globe, Building2, Sparkles, Play,
+  ArrowRight, Zap, Shield, BarChart3, Star, TrendingUp, Brain,
+  CheckCircle2, ChevronDown, Target, FileText, Briefcase, Globe, Sparkles,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -46,7 +45,7 @@ export default function HomePage() {
 
         <Badge variant="secondary" className="mb-6 gap-1.5 text-xs px-3 py-1">
           <Star className="h-3 w-3 text-amber-500" />
-          India&apos;s AI-First Startup-Investor Platform
+          AI-assisted fundraising · Portfolio project
         </Badge>
 
         <h1 className="mx-auto max-w-4xl text-4xl sm:text-5xl md:text-[68px] font-extrabold tracking-tight leading-[1.1] mb-6">
@@ -59,8 +58,7 @@ export default function HomePage() {
 
         <p className="mx-auto max-w-2xl text-lg md:text-xl text-muted-foreground mb-10 leading-relaxed">
           StartupMinds combines AI-powered pitch analysis, smart investor matching, and
-          expert reviews to connect the right founders with the right capital — faster
-          than ever before.
+          review workflows in a single developer-built fundraising platform.
         </p>
 
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -75,30 +73,8 @@ export default function HomePage() {
         </div>
 
         <p className="mt-6 text-xs text-muted-foreground">
-          No upfront fees · KYC-verified network · AI-scored pitches
+          Portfolio demonstration · use sample data only · no real investments or KYC documents
         </p>
-      </section>
-
-      {/* ──────────── SOCIAL PROOF ──────────── */}
-      <section className="border-y bg-muted/40 py-14">
-        <div className="container mx-auto px-6 max-w-5xl">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-            {[
-              { value: "2,400+", label: "Startups Onboarded", icon: Building2 },
-              { value: "850+", label: "Verified Investors", icon: Shield },
-              { value: "₹1,200Cr+", label: "Deals Facilitated", icon: TrendingUp },
-              { value: "94%", label: "Satisfaction Rate", icon: Award },
-            ].map((s) => (
-              <div key={s.label}>
-                <div className="inline-flex items-center justify-center h-10 w-10 rounded-xl bg-primary/10 mb-3">
-                  <s.icon className="h-5 w-5 text-primary" />
-                </div>
-                <div className="text-3xl md:text-4xl font-black text-primary mb-1">{s.value}</div>
-                <div className="text-sm text-muted-foreground">{s.label}</div>
-              </div>
-            ))}
-          </div>
-        </div>
       </section>
 
       {/* ──────────── FEATURES ──────────── */}
@@ -107,11 +83,11 @@ export default function HomePage() {
           <div className="text-center mb-16">
             <Badge variant="secondary" className="mb-3 text-xs">Platform Features</Badge>
             <h2 className="text-3xl md:text-4xl font-bold mb-4">
-              Everything fundraising needs under one roof
+              Fundraising workflows in one workspace
             </h2>
             <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
               From AI pitch analysis to deal room collaboration, StartupMinds provides
-              the complete infrastructure for modern startup fundraising.
+              a demonstration of a multi-role fundraising application.
             </p>
           </div>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -137,7 +113,7 @@ export default function HomePage() {
               {
                 icon: Shield,
                 title: "Verified Ecosystem",
-                desc: "Every investor is KYC-verified and every startup is screened. You're always working with serious, credible counterparts.",
+                desc: "Role-based onboarding and a verification workflow demonstrate how an investor network could manage approvals.",
                 badge: "Trust & Safety",
               },
               {
@@ -149,7 +125,7 @@ export default function HomePage() {
               {
                 icon: FileText,
                 title: "Expert Pitch Reviews",
-                desc: "Human expert reviewers provide structured feedback on every submitted pitch, giving founders actionable improvements.",
+                desc: "A reviewer workspace supports structured feedback and status tracking for submitted pitches.",
                 badge: "Expert Network",
               },
             ].map((feature) => (
@@ -178,7 +154,7 @@ export default function HomePage() {
             <Badge variant="secondary" className="mb-3 text-xs">Simple Process</Badge>
             <h2 className="text-3xl md:text-4xl font-bold mb-4">How StartupMinds works</h2>
             <p className="text-muted-foreground text-lg">
-              From signup to funded in as little as 90 days
+              An illustrative workflow from account setup to collaboration
             </p>
           </div>
 
@@ -195,9 +171,9 @@ export default function HomePage() {
                 {[
                   { step: "1", title: "Create your startup profile", desc: "Add your team, product, traction, and upload your pitch deck" },
                   { step: "2", title: "AI scores your pitch", desc: "Gemini AI analyzes your pitch and generates a Health Score™" },
-                  { step: "3", title: "Expert review + feedback", desc: "Our reviewer network provides structured, actionable feedback" },
+                  { step: "3", title: "Expert review + feedback", desc: "The reviewer workspace supports structured feedback" },
                   { step: "4", title: "Get matched with investors", desc: "AI surfaces the right investors based on thesis fit and compatibility" },
-                  { step: "5", title: "Close deals in deal rooms", desc: "Collaborate privately with interested investors and close your round" },
+                  { step: "5", title: "Close deals in deal rooms", desc: "Explore deal collaboration and milestone tracking" },
                 ].map((item) => (
                   <div key={item.step} className="flex gap-4">
                     <div className="shrink-0 h-8 w-8 rounded-full bg-primary/10 text-primary font-bold text-sm flex items-center justify-center">{item.step}</div>
@@ -220,11 +196,11 @@ export default function HomePage() {
               </div>
               <div className="space-y-5">
                 {[
-                  { step: "1", title: "Complete KYC verification", desc: "One-time identity verification for a fully trusted network" },
+                  { step: "1", title: "Complete KYC verification", desc: "Demonstrates a verification workflow; do not upload actual identity documents" },
                   { step: "2", title: "Set your investment thesis", desc: "Define your sector focus, ticket size, and stage preference" },
                   { step: "3", title: "Receive AI-curated deal flow", desc: "AI surfaces pre-screened, expert-reviewed startups matching your thesis" },
                   { step: "4", title: "Discover, browse, and bookmark", desc: "Browse the full leaderboard or explore AI matches with compatibility scores" },
-                  { step: "5", title: "Engage via CRM and deal rooms", desc: "Track your pipeline, schedule meetings, and close investments" },
+                  { step: "5", title: "Engage via CRM and deal rooms", desc: "Explore pipeline and meeting-management workflows" },
                 ].map((item) => (
                   <div key={item.step} className="flex gap-4">
                     <div className="shrink-0 h-8 w-8 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 font-bold text-sm flex items-center justify-center">{item.step}</div>
@@ -252,8 +228,7 @@ export default function HomePage() {
               </h2>
               <p className="text-muted-foreground text-base leading-relaxed mb-6">
                 Our AI-powered Health Score gives every startup a real-time composite
-                rating across 8 key business dimensions, providing the clearest picture
-                of investment readiness in India.
+                rating across 8 key business dimensions, as an illustrative aid to pitch review, not an investment recommendation.
               </p>
               <div className="space-y-3 mb-8">
                 {[
@@ -320,54 +295,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ──────────── TESTIMONIALS ──────────── */}
-      <section className="py-24 px-6 bg-muted/30 border-y">
-        <div className="container mx-auto max-w-5xl">
-          <div className="text-center mb-14">
-            <Badge variant="secondary" className="mb-3 text-xs">Success Stories</Badge>
-            <h2 className="text-3xl md:text-4xl font-bold">Founders and investors love StartupMinds</h2>
-          </div>
-          <div className="grid md:grid-cols-3 gap-6">
-            {[
-              {
-                quote: "The AI pitch analysis caught gaps in our deck I hadn't noticed. After fixing them, we got our first investor meeting within 2 weeks.",
-                name: "Priya S.",
-                role: "Founder, EdTech Startup · Pre-Seed",
-                avatar: "PS",
-              },
-              {
-                quote: "The deal flow quality here is unmatched. Every pitch I see has already been reviewed and scored — I spend 70% less time on discovery.",
-                name: "Rahul M.",
-                role: "Angel Investor · 12 Investments",
-                avatar: "RM",
-              },
-              {
-                quote: "StartupMinds gave us a Health Score of 78 with specific action items. We hit 89 the next month and closed our seed round shortly after.",
-                name: "Aditya K.",
-                role: "Co-Founder, SaaS Startup · Seed",
-                avatar: "AK",
-              },
-            ].map((t) => (
-              <div key={t.name} className="rounded-xl border bg-card p-6 flex flex-col gap-4">
-                <div className="flex gap-1">
-                  {[1,2,3,4,5].map(n => <Star key={n} className="h-3.5 w-3.5 text-amber-400 fill-amber-400" />)}
-                </div>
-                <p className="text-sm leading-relaxed text-muted-foreground flex-1">&ldquo;{t.quote}&rdquo;</p>
-                <div className="flex items-center gap-3 pt-2 border-t">
-                  <div className="h-9 w-9 rounded-full bg-primary/10 text-primary font-bold text-xs flex items-center justify-center shrink-0">
-                    {t.avatar}
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold">{t.name}</p>
-                    <p className="text-xs text-muted-foreground">{t.role}</p>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* ──────────── FAQ ──────────── */}
       <section id="faq" className="py-24 px-6">
         <div className="container mx-auto max-w-3xl">
@@ -379,15 +306,15 @@ export default function HomePage() {
             {[
               {
                 q: "Is StartupMinds free to use?",
-                a: "Yes — basic access is free for founders and investors. Premium features like advanced deal rooms, priority matching, and detailed analytics are available on paid plans.",
+                a: "This is a hosted engineering portfolio demonstration, not a commercial fundraising service. No purchases are required to explore the site.",
               },
               {
                 q: "How does the investor KYC process work?",
-                a: "Investors submit government-issued ID and proof of accreditation. Our compliance team reviews submissions within 24–48 hours and approves access to the full platform.",
+                a: "The application includes a verification workflow for demonstrating role-based review. Do not submit government IDs or other real KYC documents to the portfolio demo.",
               },
               {
                 q: "How accurate is the AI Health Score?",
-                a: "The Health Score is generated by Gemini AI and validated against our expert reviewer network. It scores 8 dimensions and updates as you improve your startup profile and pitch.",
+                a: "The configured AI workflow evaluates pitch information using structured criteria. It is experimental, and the illustrative score is not a validated measure of investment quality.",
               },
               {
                 q: "Can investors contact founders directly?",
@@ -395,7 +322,7 @@ export default function HomePage() {
               },
               {
                 q: "Is my data and pitch deck kept confidential?",
-                a: "Absolutely. Your pitch materials are only shared with investors you've explicitly engaged with or who have been matched and have accepted the connection. Full NDA workflows are available in deal rooms.",
+                a: "Treat this as a demonstration, not a secure production data room. Use synthetic pitch material only; do not enter business secrets, real personal information, or identity documents.",
               },
             ].map((faq) => (
               <details key={faq.q} className="group px-6 py-5 bg-card cursor-pointer">
@@ -424,7 +351,7 @@ export default function HomePage() {
             Ready to accelerate your startup journey?
           </h2>
           <p className="text-primary-foreground/80 text-lg mb-10 max-w-xl mx-auto">
-            Join thousands of founders and investors who trust StartupMinds to connect, grow, and close deals.
+            Explore a developer-built example of founder, investor and reviewer workflows.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button size="lg" variant="secondary" asChild className="text-base px-8 h-12 shadow-md">
@@ -437,7 +364,7 @@ export default function HomePage() {
             </Button>
           </div>
           <p className="mt-6 text-xs text-primary-foreground/60">
-            Free to start · No credit card required · KYC-verified network
+            Portfolio project · no real transactions · synthetic data only
           </p>
         </div>
       </section>
@@ -454,7 +381,7 @@ export default function HomePage() {
                 <span className="font-bold">StartupMinds</span>
               </Link>
               <p className="text-xs text-muted-foreground max-w-xs">
-                India&apos;s AI-first platform connecting verified founders and investors for faster, smarter fundraising.
+                A fundraising workflow portfolio application built with Next.js and Supabase.
               </p>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-8 text-sm">
@@ -475,17 +402,16 @@ export default function HomePage() {
                 </ul>
               </div>
               <div>
-                <p className="font-semibold text-xs uppercase tracking-wide mb-3 text-muted-foreground">Legal</p>
+                <p className="font-semibold text-xs uppercase tracking-wide mb-3 text-muted-foreground">Project</p>
                 <ul className="space-y-2 text-sm text-muted-foreground">
-                  <li><Link href="/privacy" className="hover:text-foreground transition-colors">Privacy Policy</Link></li>
-                  <li><Link href="/terms" className="hover:text-foreground transition-colors">Terms of Service</Link></li>
-                  <li><Link href="/contact" className="hover:text-foreground transition-colors">Contact Us</Link></li>
+                  <li><Link href="#faq" className="hover:text-foreground transition-colors">Demo information</Link></li>
+                  <li><a href="https://github.com/shayantanghosh-dev/startup-minds" className="hover:text-foreground transition-colors">Source code</a></li>
                 </ul>
               </div>
             </div>
           </div>
           <div className="mt-8 pt-6 border-t flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
-            <p>© 2026 StartupMinds Technologies Pvt. Ltd. All rights reserved.</p>
+            <p>© 2026 Shayantan Ghosh · StartupMinds portfolio project</p>
             <p className="flex items-center gap-1.5">
               <Globe className="h-3 w-3" /> Made in India 🇮🇳 for Indian startups
             </p>

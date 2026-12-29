@@ -58,10 +58,11 @@ export function LoginForm() {
   }
 
   async function signInWithGoogle() {
-    await supabase.auth.signInWithOAuth({
+    const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo: `${window.location.origin}/api/auth/callback` },
     });
+    if (error) toast.error(error.message);
   }
 
   async function signInWithLinkedIn() {
@@ -69,6 +70,7 @@ export function LoginForm() {
       provider: "linkedin_oidc",
       options: { redirectTo: `${window.location.origin}/api/auth/callback` },
     });
+    if (error) toast.error(error.message);
   }
 
   return (
@@ -140,6 +142,7 @@ export function LoginForm() {
             />
             <button
               type="button"
+              aria-label={showPassword ? "Hide password" : "Show password"}
               onClick={() => setShowPassword(!showPassword)}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
             >

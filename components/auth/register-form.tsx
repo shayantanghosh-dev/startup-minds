@@ -46,7 +46,7 @@ const ROLE_BENEFITS: Record<string, { perks: string[]; icon: React.ElementType; 
       "Curated, pre-screened deal flow",
       "AI compatibility matching",
       "Private deal rooms & CRM",
-      "KYC-verified network",
+      "Verification workflow",
     ],
   },
 };
@@ -54,7 +54,7 @@ const ROLE_BENEFITS: Record<string, { perks: string[]; icon: React.ElementType; 
 export function RegisterForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const defaultRole = (searchParams.get("role") as "founder" | "investor") ?? "founder";
+  const defaultRole = searchParams.get("role") === "investor" ? "investor" : "founder";
   const [showPassword, setShowPassword] = useState(false);
   const supabase = createClient();
 
@@ -73,10 +73,11 @@ export function RegisterForm() {
   const roleInfo = ROLE_BENEFITS[role];
 
   async function signInWithGoogle() {
-    await supabase.auth.signInWithOAuth({
+    const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo: `${window.location.origin}/api/auth/callback` },
     });
+    if (error) toast.error(error.message);
   }
 
   async function signInWithLinkedIn() {
@@ -84,6 +85,7 @@ export function RegisterForm() {
       provider: "linkedin_oidc",
       options: { redirectTo: `${window.location.origin}/api/auth/callback` },
     });
+    if (error) toast.error(error.message);
   }
 
   async function onSubmit(data: FormData) {
@@ -98,18 +100,13 @@ export function RegisterForm() {
 
     if (error) { toast.error(error.message); return; }
 
-    if (authData.user) {
-      toast.success("Account created! Welcome to StartupMinds.");
-      const { error: signInError } = await supabase.auth.signInWithPassword({
-        email: data.email,
-        password: data.password,
-      });
-      if (signInError) {
-        router.push("/login");
-      } else {
-        router.push(`/dashboard/${data.role.replace("_", "-")}`);
-        router.refresh();
-      }
+    if (authData.session) {
+      toast.success("Account created.");
+      router.push(`/dashboard/${data.role}`);
+      router.refresh();
+    } else if (authData.user) {
+      toast.success("Check your email for your confirmation link before signing in.");
+      router.push("/login");
     }
   }
 
@@ -118,7 +115,7 @@ export function RegisterForm() {
       <div>
         <h2 className="text-2xl font-bold tracking-tight">Create your account</h2>
         <p className="text-muted-foreground mt-1 text-sm">
-          Join 2,400+ founders and 850+ investors on StartupMinds
+          Explore StartupMinds using disposable demonstration information
         </p>
       </div>
 
@@ -216,6 +213,7 @@ export function RegisterForm() {
             />
             <button
               type="button"
+              aria-label={showPassword ? "Hide password" : "Show password"}
               onClick={() => setShowPassword(!showPassword)}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
             >
@@ -240,10 +238,7 @@ export function RegisterForm() {
       </p>
 
       <p className="text-center text-[11px] text-muted-foreground">
-        By signing up you agree to our{" "}
-        <Link href="/terms" className="underline hover:text-foreground">Terms</Link> &amp;{" "}
-        <Link href="/privacy" className="underline hover:text-foreground">Privacy Policy</Link>.
-        No credit card required.
+        Portfolio demonstration only. Do not submit genuine KYC documents, investment information or confidential pitches.
       </p>
     </div>
   );
