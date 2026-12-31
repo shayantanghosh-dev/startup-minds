@@ -1,6 +1,7 @@
 import { createAdminClient } from "@/lib/supabase/server";
 import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
+import { authorizedCron, escapeHtml } from "@/lib/security/requests";
 
 // GET /api/cron/event-reminders
 // Called by Vercel Cron (see vercel.json) — runs daily at 08:00 UTC
@@ -9,7 +10,7 @@ export async function GET(req: NextRequest) {
   // Verify cron secret to prevent public invocation
   const authHeader = req.headers.get("authorization");
   const cronSecret = process.env.CRON_SECRET;
-  if (cronSecret && authHeader !== `Bearer ${cronSecret}`) {
+  if (!authorizedCron(authHeader, cronSecret)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -89,7 +90,7 @@ export async function GET(req: NextRequest) {
           html: `
             <div style="font-family:sans-serif;max-width:600px;margin:0 auto">
               <h2 style="color:#6366f1">Event Reminder</h2>
-              <h3>${event.title}</h3>
+              <h3>${escapeHtml(event.title as string)}</h3>
               <p style="color:#374151">
                 This event starts <strong>${timeLabel}</strong>.
               </p>
@@ -97,7 +98,7 @@ export async function GET(req: NextRequest) {
                 <tr><td style="padding:8px;color:#6b7280;font-size:14px">📅 When:</td>
                     <td style="padding:8px;font-size:14px">${new Date(event.start_date as string).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })} IST</td></tr>
                 <tr><td style="padding:8px;color:#6b7280;font-size:14px">📍 Where:</td>
-                    <td style="padding:8px;font-size:14px">${locationStr}</td></tr>
+                    <td style="padding:8px;font-size:14px">${escapeHtml(locationStr)}</td></tr>
               </table>
               <a href="${process.env.NEXT_PUBLIC_APP_URL ?? "https://startupminds.in"}/dashboard/events"
                  style="display:inline-block;padding:10px 20px;background:#6366f1;color:white;border-radius:6px;text-decoration:none">
@@ -105,7 +106,7 @@ export async function GET(req: NextRequest) {
               </a>
             </div>
           `,
-        }).then(() => emailCount++).catch(() => {});
+        }).then(result => { if (!result.error) emailCount++; }).catch(() => {});
       }
     }
   }
