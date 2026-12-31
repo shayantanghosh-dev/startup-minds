@@ -74,6 +74,14 @@ Configure `.env.local` first: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_
 
 Do not expose the service-role key or inference key in client bundles. Do not run seeds against an existing database without a backup.
 
+## Verification and operations
+
+- Account and RPC authorization changes are recorded in [Production migration history](supabase/production-migrations/README.md); the live database migrations included transactional isolation checks and rolled-back synthetic registration tests.
+- Run `node --test tests/security-requests.test.mjs` on Node 24 for the request-validation, fail-closed cron and email template escaping tests.
+- The AI analysis endpoint requires an active founder account and a pitch belonging to that founder. The database enforces a bounded analysis allowance per account. Server-side provider and cron secrets must remain outside source control.
+- This remains an isolated free-tier portfolio demo. Durability, password leak protection, email/OAuth delivery, storage, and all authenticated user journeys require further validation. The historical schema migration gap must be reconciled before a clean rebuild.
+- Recovery: keep SQL migration versions and deployment commit references; verify export and restore on a separate disposable database before relying on recovery in production.
+
 ## Deployment and verification
 
 The public experience is deployed to Vercel. The landing and role registration screens were inspected live. OAuth, email delivery, storage access, cross-role and cross-account authorization, server-side AI access, KYC controls and all authenticated workflows still need independent end-to-end validation before publishing as a real investment platform. The live demo does not warrant investment outcomes. All assessment results require human review.
