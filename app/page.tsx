@@ -11,13 +11,13 @@ export default function HomePage() {
     <div className="flex flex-col min-h-screen bg-background">
       {/* ──────────── NAV ──────────── */}
       <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container mx-auto flex h-16 items-center justify-between px-6 max-w-7xl">
-          <Link href="/" className="flex items-center gap-2.5">
-            <div className="h-8 w-8 rounded-lg bg-primary flex items-center justify-center shadow-sm">
+        <div className="container mx-auto flex h-16 items-center justify-between gap-2 px-3 sm:px-6 max-w-7xl">
+          <Link href="/" className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
+            <div className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-primary flex items-center justify-center shadow-sm">
               <Zap className="h-4 w-4 text-primary-foreground" />
             </div>
             <div className="leading-none">
-              <span className="font-bold text-lg">StartupMinds</span>
+              <span className="font-bold text-base sm:text-lg">StartupMinds</span>
               <p className="text-[10px] text-muted-foreground leading-none mt-0.5 hidden sm:block">AI Fundraising Platform</p>
             </div>
           </Link>
@@ -27,10 +27,10 @@ export default function HomePage() {
             <Link href="#health-score" className="text-muted-foreground hover:text-foreground transition-colors">Health Score</Link>
             <Link href="#faq" className="text-muted-foreground hover:text-foreground transition-colors">FAQ</Link>
           </nav>
-          <div className="flex items-center gap-3">
-            <Button variant="ghost" size="sm" asChild><Link href="/login">Sign In</Link></Button>
-            <Button size="sm" asChild className="shadow-sm">
-              <Link href="/register">Get Started Free <ArrowRight className="ml-1.5 h-3.5 w-3.5" /></Link>
+          <div className="flex shrink-0 items-center gap-1 sm:gap-3">
+            <Button variant="ghost" size="sm" asChild className="h-10 px-2 sm:h-8 sm:px-3"><Link href="/login">Sign In</Link></Button>
+            <Button size="sm" asChild className="h-10 px-2 shadow-sm sm:h-8 sm:px-3">
+              <Link href="/register" aria-label="Get started free"><span className="sm:hidden">Start Free</span><span className="hidden sm:inline">Get Started Free</span><ArrowRight className="ml-1.5 hidden h-3.5 w-3.5 sm:inline" /></Link>
             </Button>
           </div>
         </div>
