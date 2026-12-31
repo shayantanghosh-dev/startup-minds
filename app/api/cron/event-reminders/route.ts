@@ -1,6 +1,6 @@
 import { createAdminClient } from "@/lib/supabase/server";
 import { NextRequest, NextResponse } from "next/server";
-import { Resend } from "resend";
+import { sendEmail } from "@/lib/email/transport";
 import { authorizedCron, escapeHtml } from "@/lib/security/requests";
 
 // GET /api/cron/event-reminders
@@ -43,9 +43,7 @@ export async function GET(req: NextRequest) {
 
   let notifCount = 0;
   let emailCount = 0;
-  const resend = process.env.RESEND_API_KEY && !process.env.RESEND_API_KEY.startsWith("re_placeholder")
-    ? new Resend(process.env.RESEND_API_KEY)
-    : null;
+
 
   for (const event of allEvents) {
     // Fetch registrants for this event
@@ -82,8 +80,8 @@ export async function GET(req: NextRequest) {
       if (!notifError) notifCount++;
 
       // Email reminder
-      if (resend) {
-        await resend.emails.send({
+      {
+        await sendEmail({
           from: `StartupMinds <${process.env.RESEND_FROM_EMAIL ?? "noreply@startupminds.in"}>`,
           to: u.email,
           subject: `⏰ Reminder: ${event.title} starts ${timeLabel}`,
@@ -106,7 +104,7 @@ export async function GET(req: NextRequest) {
               </a>
             </div>
           `,
-        }).then(result => { if (!result.error) emailCount++; }).catch(() => {});
+        }).then(result => { if (result && !result.error) emailCount++; }).catch(() => {});
       }
     }
   }

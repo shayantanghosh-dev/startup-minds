@@ -1,6 +1,18 @@
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { NextRequest, NextResponse } from "next/server";
-import { Resend } from "resend";
+import { sendEmail } from "@/lib/email/transport";
+import { escapeHtml } from "@/lib/security/requests";
+import { z } from "zod";
+
+const announcementSchema = z.object({
+  title: z.string().trim().min(1).max(160),
+  body: z.string().trim().min(1).max(3000),
+  audience: z.enum(["all", "founders", "investors", "reviewers"]).default("all"),
+  send_email: z.boolean().default(false),
+  cta_url: z.url().refine(value => {
+    try { return new URL(value).protocol === "https:"; } catch { return false; }
+  }).optional(),
+});
 
 // POST /api/admin/announcements — create a platform announcement
 // Fans out in-app notifications + optional email to targeted audience
@@ -16,23 +28,21 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  const {
-    title,
-    body,
-    audience = "all",        // "all" | "founders" | "investors" | "reviewers"
-    send_email = false,
-    cta_url,
-  }: {
-    title: string;
-    body: string;
-    audience?: string;
-    send_email?: boolean;
-    cta_url?: string;
-  } = await req.json();
-
-  if (!title || !body) {
-    return NextResponse.json({ error: "title and body required" }, { status: 400 });
+  let raw: unknown;
+  try {
+    const text = await req.text();
+    if (Buffer.byteLength(text, "utf8") > 16_384) {
+      return NextResponse.json({ error: "Request too large" }, { status: 413 });
+    }
+    raw = JSON.parse(text);
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
+  const parsed = announcementSchema.safeParse(raw);
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Invalid announcement" }, { status: 400 });
+  }
+  const { title, body, audience, send_email, cta_url } = parsed.data;
 
   // Fetch target users
   let usersQuery = adminSupabase.from("users").select("id, email, full_name, role").eq("is_active", true);
@@ -50,6 +60,12 @@ export async function POST(req: NextRequest) {
   const { data: targetUsers } = await usersQuery;
   if (!targetUsers || targetUsers.length === 0) {
     return NextResponse.json({ error: "No users found for audience" }, { status: 404 });
+  }
+
+  // Keep optional email sends bounded on the free-tier serverless runtime.
+  // Larger announcements may still use in-app notifications.
+  if (send_email && targetUsers.length > 10) {
+    return NextResponse.json({ error: "Email delivery is limited to 10 recipients per announcement. Use in-app delivery for larger audiences." }, { status: 422 });
   }
 
   // Batch insert in-app notifications (chunks of 200)
@@ -78,23 +94,20 @@ export async function POST(req: NextRequest) {
   // Optional email delivery
   let emailsSent = 0;
   if (send_email && process.env.RESEND_API_KEY && !process.env.RESEND_API_KEY.startsWith("re_placeholder")) {
-    const resend = new Resend(process.env.RESEND_API_KEY);
     const fromEmail = process.env.RESEND_FROM_EMAIL ?? "noreply@startupminds.in";
 
-    // Send in batches of 50 (Resend rate limit)
-    for (let i = 0; i < targetUsers.length; i += 50) {
-      const batch = targetUsers.slice(i, i + 50);
-      await Promise.allSettled(
-        batch.map(u =>
-          resend.emails.send({
+    // Send at a conservative pace and count only confirmed provider responses.
+    for (const [index, u] of targetUsers.entries()) {
+      if (index > 0) await new Promise(resolve => setTimeout(resolve, 600));
+      const result = await sendEmail({
             from: `StartupMinds <${fromEmail}>`,
             to: u.email,
             subject: `[StartupMinds] ${title}`,
             html: `
               <div style="font-family:sans-serif;max-width:600px;margin:0 auto">
-                <h2 style="color:#6366f1">${title}</h2>
-                <p style="color:#374151;line-height:1.6">${body}</p>
-                ${cta_url ? `<a href="${cta_url}" style="display:inline-block;margin-top:16px;padding:10px 20px;background:#6366f1;color:white;border-radius:6px;text-decoration:none">View Now</a>` : ""}
+                <h2 style="color:#6366f1">${escapeHtml(title)}</h2>
+                <p style="color:#374151;line-height:1.6">${escapeHtml(body)}</p>
+                ${cta_url ? `<a href="${escapeHtml(cta_url)}" style="display:inline-block;margin-top:16px;padding:10px 20px;background:#6366f1;color:white;border-radius:6px;text-decoration:none">View Now</a>` : ""}
                 <hr style="margin:24px 0;border-color:#e5e7eb"/>
                 <p style="font-size:12px;color:#9ca3af">
                   You received this because you are a member of StartupMinds.
@@ -102,10 +115,8 @@ export async function POST(req: NextRequest) {
                 </p>
               </div>
             `,
-          })
-        )
-      );
-      emailsSent += batch.length;
+          });
+      if (result && !result.error) emailsSent++;
     }
   }
 

@@ -64,7 +64,7 @@ export function StartupProfileForm({ startup, userId }: StartupProfileFormProps)
     setValue,
     watch,
     formState: { errors },
-  } = useForm<FormData>({
+  } = useForm<z.input<typeof schema>, unknown, FormData>({
     resolver: zodResolver(schema),
     defaultValues: {
       name: startup?.name ?? "",

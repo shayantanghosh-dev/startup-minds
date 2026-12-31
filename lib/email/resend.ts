@@ -1,26 +1,17 @@
-import { Resend } from "resend";
-
-// Lazy instantiation — avoids build-time crash when RESEND_API_KEY is not set
-function getResend() {
-  if (!process.env.RESEND_API_KEY || process.env.RESEND_API_KEY.startsWith("re_placeholder")) {
-    return null;
-  }
-  return new Resend(process.env.RESEND_API_KEY);
-}
+import { sendEmail } from "./transport";
+import { escapeHtml } from "@/lib/security/requests";
 
 const FROM = process.env.RESEND_FROM_EMAIL ?? "noreply@startupminds.com";
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://startupminds.com";
 
 export async function sendWelcomeEmail(email: string, name: string) {
-  const resend = getResend();
-  if (!resend) return null;
-  return resend.emails.send({
+  return sendEmail({
     from: FROM,
     to: email,
     subject: "Welcome to StartupMinds!",
     html: `
       <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
-        <h1 style="color: #6366f1;">Welcome to StartupMinds, ${name}!</h1>
+        <h1 style="color: #6366f1;">Welcome to StartupMinds, ${escapeHtml(name)}!</h1>
         <p>You're now part of India's premier startup-investor ecosystem.</p>
         <p>Get started by completing your profile and exploring opportunities.</p>
         <a href="${APP_URL}/dashboard" style="background: #6366f1; color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; display: inline-block; margin-top: 16px;">
@@ -66,17 +57,15 @@ export async function sendPitchStatusEmail(
     message: `Your pitch status has been updated to: ${status}`,
   };
 
-  const resend = getResend();
-  if (!resend) return null;
-  return resend.emails.send({
+  return sendEmail({
     from: FROM,
     to: email,
     subject: info.subject,
     html: `
       <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: #6366f1;">Hello ${name},</h2>
-        <p>${info.message}</p>
-        ${notes ? `<div style="background: #f3f4f6; padding: 16px; border-radius: 8px; margin: 16px 0;"><strong>Reviewer Notes:</strong><p>${notes}</p></div>` : ""}
+        <h2 style="color: #6366f1;">Hello ${escapeHtml(name)},</h2>
+        <p>${escapeHtml(info.message)}</p>
+        ${notes ? `<div style="background: #f3f4f6; padding: 16px; border-radius: 8px; margin: 16px 0;"><strong>Reviewer Notes:</strong><p>${escapeHtml(notes)}</p></div>` : ""}
         <a href="${APP_URL}/dashboard/founder/pitches" style="background: #6366f1; color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; display: inline-block; margin-top: 16px;">
           View Pitch Details
         </a>
@@ -91,17 +80,15 @@ export async function sendConnectionRequestEmail(
   senderName: string,
   message?: string
 ) {
-  const resend = getResend();
-  if (!resend) return null;
-  return resend.emails.send({
+  return sendEmail({
     from: FROM,
     to: email,
     subject: `${senderName} wants to connect with you on StartupMinds`,
     html: `
       <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
         <h2 style="color: #6366f1;">New Connection Request</h2>
-        <p>Hi ${receiverName}, <strong>${senderName}</strong> wants to connect with you on StartupMinds.</p>
-        ${message ? `<blockquote style="border-left: 4px solid #6366f1; padding-left: 16px; margin: 16px 0;">${message}</blockquote>` : ""}
+        <p>Hi ${escapeHtml(receiverName)}, <strong>${escapeHtml(senderName)}</strong> wants to connect with you on StartupMinds.</p>
+        ${message ? `<blockquote style="border-left: 4px solid #6366f1; padding-left: 16px; margin: 16px 0;">${escapeHtml(message)}</blockquote>` : ""}
         <a href="${APP_URL}/dashboard/connections" style="background: #6366f1; color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; display: inline-block; margin-top: 16px;">
           View Request
         </a>
@@ -115,16 +102,14 @@ export async function sendConnectionAcceptedEmail(
   senderName: string,
   receiverName: string
 ) {
-  const resend = getResend();
-  if (!resend) return null;
-  return resend.emails.send({
+  return sendEmail({
     from: FROM,
     to: email,
     subject: `${receiverName} accepted your connection request`,
     html: `
       <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
         <h2 style="color: #6366f1;">Connection Accepted! 🎉</h2>
-        <p>Hi ${senderName}, <strong>${receiverName}</strong> has accepted your connection request on StartupMinds.</p>
+        <p>Hi ${escapeHtml(senderName)}, <strong>${escapeHtml(receiverName)}</strong> has accepted your connection request on StartupMinds.</p>
         <p>You can now message each other directly through the platform.</p>
         <a href="${APP_URL}/dashboard/messages" style="background: #6366f1; color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; display: inline-block; margin-top: 16px;">
           Send a Message
@@ -140,19 +125,17 @@ export async function sendKYCStatusEmail(
   status: "approved" | "rejected",
   notes?: string
 ) {
-  const resend = getResend();
-  if (!resend) return null;
-  return resend.emails.send({
+  return sendEmail({
     from: FROM,
     to: email,
     subject: status === "approved" ? "✅ KYC Approved - You can now access startup pitches" : "KYC Update Required",
     html: `
       <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
         <h2 style="color: #6366f1;">KYC Verification ${status === "approved" ? "Approved" : "Update Required"}</h2>
-        <p>Hi ${name},</p>
+        <p>Hi ${escapeHtml(name)},</p>
         ${status === "approved"
           ? "<p>Your KYC verification has been approved. You now have full access to startup pitches and investor features.</p>"
-          : `<p>Your KYC documents require attention.</p>${notes ? `<div style="background: #fef3c7; padding: 16px; border-radius: 8px;">${notes}</div>` : ""}`
+          : `<p>Your KYC documents require attention.</p>${notes ? `<div style="background: #fef3c7; padding: 16px; border-radius: 8px;">${escapeHtml(notes)}</div>` : ""}`
         }
         <a href="${APP_URL}/dashboard/investor/kyc" style="background: #6366f1; color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; display: inline-block; margin-top: 16px;">
           Go to KYC Dashboard
