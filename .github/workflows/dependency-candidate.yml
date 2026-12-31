@@ -1,0 +1,25 @@
+name: Dependency upgrade candidate
+on:
+  push:
+    branches: [portfolio/dependency-remediation]
+permissions:
+  contents: read
+jobs:
+  generate-lock:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --package-lock-only --ignore-scripts --no-audit
+      - name: Record generated lockfile diff
+        run: |
+          git diff -- package-lock.json | sed 's/^/LOCKDIFF /'
+      - run: npm ci
+      - run: npm audit --audit-level=high
+        if: ${{ always() }}
+      - run: npm run type-check
+        if: ${{ always() }}
