@@ -12,7 +12,6 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { createClient } from "@/lib/supabase/client";
 
 const schema = z.object({
@@ -62,7 +61,6 @@ export function RegisterForm() {
     register,
     handleSubmit,
     watch,
-    setValue,
     formState: { errors, isSubmitting },
   } = useForm<FormData>({
     resolver: zodResolver(schema),
@@ -148,21 +146,18 @@ export function RegisterForm() {
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         {/* Role selection */}
         <div className="space-y-2">
-          <Label className="text-sm">I want to...</Label>
-          <RadioGroup
-            value={role}
-            onValueChange={(v) => setValue("role", v as "founder" | "investor")}
-            className="grid grid-cols-2 gap-3"
-          >
+          <fieldset className="space-y-2">
+            <legend className="text-sm font-medium">I want to...</legend>
+            <div className="grid grid-cols-2 gap-3">
             {[
               { value: "founder", label: "Raise Funding", sublabel: "I have a startup" },
               { value: "investor", label: "Invest", sublabel: "I look for deals" },
             ].map((option) => (
               <div key={option.value}>
-                <RadioGroupItem value={option.value} id={option.value} className="sr-only" />
+                <input type="radio" value={option.value} id={option.value} className="peer sr-only" {...register("role")} />
                 <Label
                   htmlFor={option.value}
-                  className={`flex flex-col cursor-pointer rounded-xl border-2 p-3.5 transition-all ${
+                  className={`flex flex-col cursor-pointer rounded-xl border-2 p-3.5 transition-all peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 ${
                     role === option.value
                       ? "border-primary bg-primary/5 shadow-sm"
                       : "border-border hover:border-primary/40"
@@ -173,7 +168,8 @@ export function RegisterForm() {
                 </Label>
               </div>
             ))}
-          </RadioGroup>
+            </div>
+          </fieldset>
 
           {/* Role perks */}
           <div className={`rounded-xl border-2 p-3 transition-all ${roleInfo.color}`}>
@@ -191,14 +187,14 @@ export function RegisterForm() {
 
         <div className="space-y-2">
           <Label htmlFor="full_name" className="text-sm">Full Name</Label>
-          <Input id="full_name" placeholder="Your full name" autoComplete="name" {...register("full_name")} />
-          {errors.full_name && <p className="text-destructive text-xs">{errors.full_name.message}</p>}
+          <Input id="full_name" placeholder="Your full name" autoComplete="name" aria-invalid={!!errors.full_name} aria-describedby={errors.full_name ? "full_name-error" : undefined} {...register("full_name")} />
+          {errors.full_name && <p id="full_name-error" role="alert" className="text-destructive text-xs">{errors.full_name.message}</p>}
         </div>
 
         <div className="space-y-2">
           <Label htmlFor="email" className="text-sm">Email Address</Label>
-          <Input id="email" type="email" placeholder="you@example.com" autoComplete="email" {...register("email")} />
-          {errors.email && <p className="text-destructive text-xs">{errors.email.message}</p>}
+          <Input id="email" type="email" placeholder="you@example.com" autoComplete="email" aria-invalid={!!errors.email} aria-describedby={errors.email ? "email-error" : undefined} {...register("email")} />
+          {errors.email && <p id="email-error" role="alert" className="text-destructive text-xs">{errors.email.message}</p>}
         </div>
 
         <div className="space-y-2">
@@ -209,7 +205,7 @@ export function RegisterForm() {
               type={showPassword ? "text" : "password"}
               placeholder="Min 8 chars, 1 uppercase, 1 number"
               autoComplete="new-password"
-              {...register("password")}
+              aria-invalid={!!errors.password} aria-describedby={errors.password ? "password-error" : undefined} {...register("password")}
             />
             <button
               type="button"
@@ -220,7 +216,7 @@ export function RegisterForm() {
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
           </div>
-          {errors.password && <p className="text-destructive text-xs">{errors.password.message}</p>}
+          {errors.password && <p id="password-error" role="alert" className="text-destructive text-xs">{errors.password.message}</p>}
         </div>
 
         <Button type="submit" className="w-full h-11 font-semibold" disabled={isSubmitting}>
