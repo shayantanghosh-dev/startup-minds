@@ -1,11 +1,13 @@
 import Groq from "groq-sdk";
 import type { Pitch, AIAnalysis, StartupHealthScore } from "@/types";
 
-// Groq is used for AI inference — free tier, no quota issues
-// Model: llama-3.3-70b-versatile is fast, capable, and free on Groq
-const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
+// Initialize on demand so static builds never require the provider credential.
+// Runtime analysis depends on the provider's availability and quota.
 
 async function generateJSON<T>(prompt: string): Promise<T> {
+  const key = process.env.GROQ_API_KEY;
+  if (!key) throw new Error('AI provider unavailable');
+  const groq = new Groq({ apiKey: key, timeout: 20000, maxRetries: 0 });
   const completion = await groq.chat.completions.create({
     model: "llama-3.3-70b-versatile",
     messages: [
